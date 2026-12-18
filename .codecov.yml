@@ -29,7 +29,6 @@ coverage:
     - "testdata/**"           # Test data files
     - "**/*_test.go"          # Test files themselves
     - "**/*_bench_test.go"    # Benchmark files
-    - "scripts/**"            # Development scripts
     - "docs/**"               # Documentation
 
 comment:

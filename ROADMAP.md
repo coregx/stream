@@ -1,6 +1,6 @@
 # stream - Development Roadmap
 
-> **Strategic Position**: Production-ready real-time communications for Go 1.25+
+> **Strategic Position**: Production-ready real-time communications in Go
 > **Approach**: Zero dependencies + RFC compliance + Performance = Ecosystem foundation
 
 **Last Updated**: 2025-01-19 | **Current Version**: v0.1.0 | **Strategy**: Foundation → Integration → Ecosystem → LTS | **Milestone**: v0.1.0 RELEASED! (2025-01-19) → v1.0.0 (Q2 2025)
@@ -109,7 +109,7 @@ v1.0.0 LTS → Long-term support with proven stability (Q2 2025)
   - High performance (<100 μs broadcasts)
   - Comprehensive documentation (SSE_GUIDE.md, WEBSOCKET_GUIDE.md)
   - Working examples (6 examples total)
-  - Modern Go 1.25+ with generics
+  - Modern Go with generics
 
 **Example Usage**:
 ```bash

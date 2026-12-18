@@ -1,4 +1,4 @@
-# 🌊 stream - Real-time Communications for Go 1.27+
+# 🌊 stream - Real-time Communications for Go
 
 > Server-Sent Events and WebSocket implementations - Zero external dependencies, RFC-compliant, production-ready
 
@@ -8,6 +8,8 @@
 [![codecov](https://codecov.io/gh/coregx/stream/branch/main/graph/badge.svg)](https://codecov.io/gh/coregx/stream)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Release](https://img.shields.io/github/v/release/coregx/stream)](https://github.com/coregx/stream/releases)
+
+**Requirements:** Go 1.27 or newer
 
 ---
 
@@ -135,8 +137,6 @@ Built-in Hub pattern for efficient message broadcasting to multiple clients with
 go get github.com/coregx/stream
 ```
 
-**Requirements**: Go 1.27+ (uses `encoding/json/v2` and modern generics)
-
 ---
 
 ## 🚀 Features
@@ -164,7 +164,7 @@ go get github.com/coregx/stream
 ### Common Features
 
 - 🚀 **Zero Dependencies** - Pure stdlib implementation
-- 🎯 **Type-Safe** - Modern Go 1.27+ with generics
+- 🎯 **Type-Safe** - Modern Go with generics
 - ⚡ **High Performance** - <100 μs broadcasts, minimal allocations
 - 🧪 **Well-Tested** - 314 tests total, 84.3% coverage
 - 🏢 **Production Ready** - Used in coregx ecosystem
@@ -322,7 +322,6 @@ Part of the **coregx** ecosystem - production-ready Go libraries:
 | **Test Lines** | 9,245 lines |
 | **Benchmarks** | 23 (E2E latency, throughput, load tests) |
 | **Dependencies** | 0 (production) |
-| **Go Version** | 1.25+ |
 
 ---
 
