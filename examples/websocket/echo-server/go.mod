@@ -1,6 +1,6 @@
 module github.com/coregx/stream/examples/websocket/echo-server
 
-go 1.25
+go 1.27.0
 
 replace github.com/coregx/stream => ../../..
 

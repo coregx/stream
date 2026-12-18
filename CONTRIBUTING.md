@@ -174,17 +174,15 @@ chore: update golangci-lint to v1.60
 
 ### Before Committing
 
-Run the pre-commit checks:
+Run the same checks as CI:
 
 ```bash
-bash scripts/pre-release-check.sh
+go fmt ./...
+golangci-lint run
+go test -race ./...
 ```
 
-This script runs:
-1. `go fmt ./...` - Format code
-2. `golangci-lint run` - Lint code
-3. `go test -race -coverprofile=coverage.txt ./...` - Run tests with race detector
-4. Coverage check (>80% target, current: 84.3%)
+Coverage target: >80% (current: 84.3%).
 
 ### Pull Request Requirements
 
@@ -204,7 +202,7 @@ This script runs:
 
 ### Prerequisites
 
-- **Go 1.25 or later** (required for generics and modern stdlib)
+- **Go** (see [go.mod](go.mod) for the minimum version)
 - **golangci-lint** (for code quality checks)
 - **git** (for version control)
 
@@ -281,8 +279,6 @@ stream/
 │   ├── hub.go           # Broadcasting hub
 │   ├── message.go       # Message handling
 │   └── *_test.go        # Tests and benchmarks
-├── scripts/              # Development scripts
-│   └── pre-release-check.sh
 ├── CONTRIBUTING.md       # This file
 ├── SECURITY.md           # Security policy
 ├── README.md             # Main documentation
@@ -324,7 +320,7 @@ github.com/coregx/stream/websocket/    ← WebSocket RFC 6455
 
 ### Type Safety
 
-Use Go 1.25+ features for type-safe APIs:
+Use modern Go features for type-safe APIs:
 
 ```go
 // SSE type-safe event building
@@ -347,7 +343,7 @@ conn.WriteJSON(myStruct)
 5. Implement feature
 6. Add benchmarks for performance-critical code
 7. Update documentation
-8. Run quality checks (`bash scripts/pre-release-check.sh`)
+8. Run quality checks (formatting, lint, tests with race detector)
 9. Create pull request to `develop`
 10. Wait for code review
 11. Address feedback

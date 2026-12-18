@@ -2,7 +2,9 @@ name: Tests
 
 # Testing Strategy:
 # - Tests run on Linux, macOS, and Windows (cross-platform SSE + WebSocket)
-# - Go 1.25+ required (matches go.mod requirement)
+# - Go: stable (the newest release, per OS) on the matrix; test-minimum tests the
+#   go.mod floor. The floor is 1.27, so oldstable (1.26) does not build the module
+#   and is not in the matrix
 # - Zero external dependencies (pure stdlib)
 # - GOEXPERIMENT=jsonv2 required for encoding/json/v2 support
 #
@@ -29,6 +31,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # Never download a newer Go behind our back: each job must run the Go it asked for,
+  # or the minimum test proves nothing.
+  GOTOOLCHAIN: local
+  GOEXPERIMENT: jsonv2  # Required for encoding/json/v2
+
 jobs:
   # Unit tests - Cross-platform
   unit-tests:
@@ -38,11 +46,10 @@ jobs:
       contents: read
       id-token: write # Codecov OIDC — only this job needs it
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        go-version: ['1.27']  # Match go.mod requirement
-    env:
-      GOEXPERIMENT: jsonv2  # Required for encoding/json/v2
+        go-version: [stable]
 
     steps:
     - name: Checkout code
@@ -69,7 +76,7 @@ jobs:
       run: go test -short -v -race -coverprofile=coverage.txt -covermode=atomic ./...
 
     - name: Upload coverage to Codecov
-      if: matrix.os == 'ubuntu-latest' && matrix.go-version == '1.27'
+      if: matrix.os == 'ubuntu-latest' && matrix.go-version == 'stable'
       uses: codecov/codecov-action@v5
       with:
         use_oidc: true
@@ -79,12 +86,11 @@ jobs:
         fail_ci_if_error: false
         verbose: true
 
-  lint:
-    name: Lint
+  # Libraries: the go.mod `go` line is a promise to every importer; this job tests
+  # exactly that line, read from go.mod and never a hardcoded version.
+  test-minimum:
+    name: Test - ubuntu-latest - Go minimum
     runs-on: ubuntu-latest
-    continue-on-error: false  # Strict for production library
-    env:
-      GOEXPERIMENT: jsonv2  # Required for encoding/json/v2
 
     steps:
     - name: Checkout code
@@ -93,7 +99,42 @@ jobs:
     - name: Set up Go
       uses: actions/setup-go@v5
       with:
-        go-version: '1.27'
+        go-version-file: go.mod
+        cache: true
+
+    - name: Show Go version
+      run: go version
+
+    - name: Run tests
+      run: go test -short -count=1 ./...
+
+  # The Go-version statement: go.mod's `go` line is the source of truth and the README
+  # carries exactly one `**Requirements:** Go <V> or newer` line — no other Go-version
+  # claim, no static Go-version badge. Fails closed.
+  readme-parity:
+    name: Requirements parity
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Check Go version statement
+      uses: ./.github/actions/check-go-version-statement
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    continue-on-error: false  # Strict for production library
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: stable
         cache: true
 
     - name: Run golangci-lint
@@ -106,8 +147,6 @@ jobs:
   formatting:
     name: Code Formatting
     runs-on: ubuntu-latest
-    env:
-      GOEXPERIMENT: jsonv2  # Required for encoding/json/v2
 
     steps:
     - name: Checkout code
@@ -116,7 +155,7 @@ jobs:
     - name: Set up Go
       uses: actions/setup-go@v5
       with:
-        go-version: '1.27'
+        go-version: stable
         cache: true
 
     - name: Check formatting
@@ -129,3 +168,22 @@ jobs:
           exit 1
         fi
         echo "All files are properly formatted ✓"
+
+  # The one required check. if: always() and the explicit result check matter: a job
+  # that is skipped (for example because a job it needs failed) counts as passed for
+  # a required check, so a gate without them can let a red PR through.
+  required:
+    name: Required checks
+    if: always()
+    needs: [unit-tests, test-minimum, readme-parity, lint, formatting]
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Every required job succeeded
+      env:
+        RESULTS: ${{ join(needs.*.result, ' ') }}
+      run: |
+        echo "results: $RESULTS"
+        for r in $RESULTS; do
+          if [ "$r" != success ]; then echo "a required job ended with: $r"; exit 1; fi
+        done
