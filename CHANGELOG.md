@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-10-08
+
+### Fixed
+- WebSocket `Upgrade()` hijacks via `http.NewResponseController(w).Hijack()` instead of a `w.(http.Hijacker)` type assertion, so it works behind middleware wrappers with `Unwrap()` (Logger, CircuitBreaker, OTel, ...); a writer that cannot hijack returns `ErrHijackFailed`
+- `TestIntegration_HighFrequency` threshold lowered from 200 to 100 events/sec for Windows CI with `-race` (local runs still exceed 1000)
+
+### Added
+- `TestUpgrade_ThroughMiddlewareWrapper`: upgrade through a ResponseWriter wrapper with `Unwrap()` but no `Hijack()`
+
 ## [0.1.5] - 2026-09-11
 
 ### Fixed
