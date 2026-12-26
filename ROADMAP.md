@@ -33,6 +33,16 @@ Build a **production-ready, zero-dependency real-time communications library** t
 
 ---
 
+## Non-goals
+
+- **No external dependencies or CGO.** The library stays pure Go stdlib — zero production dependencies.
+- **No client libraries.** Server-side Go only; the HTML page under `examples/` is a demo, not a shipped client.
+- **No authentication, authorization or rate limiting.** Who may connect and how often is the application's and its middleware's decision.
+- **No TLS termination or connection scaling.** HTTPS/WSS, timeouts and load balancing belong to `net/http` and the reverse proxy.
+- **No message routing or persistence.** The Hub broadcasts within one process; delivery guarantees are the application's.
+
+---
+
 ## 🚀 Version Strategy
 
 ### Philosophy: Foundation → Integration → Ecosystem → Stable

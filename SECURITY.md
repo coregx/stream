@@ -50,6 +50,15 @@ We aim to:
 3. Work with you on a coordinated disclosure timeline
 4. Credit you in the security advisory (unless you prefer to remain anonymous)
 
+## Threat Model and Trust Boundaries
+
+- **Untrusted input:** HTTP upgrade requests to `websocket.Upgrade` and `sse.Upgrade`, and every WebSocket frame read by `Conn.Read`: headers, opcodes, payload lengths, mask keys, payload bytes and fragmented or text messages. SSE events are written by the application, not parsed from the network.
+- **Trust boundaries:** caller code and the options passed to `Upgrade` (`CheckOrigin`, `MaxMessageSize`, timeouts, `Subprotocols`) are trusted; browser clients and any network peer are not. The default `CheckOrigin` is same-origin and accepts requests without an `Origin` header (non-browser clients), so authentication stays with the caller.
+- **Goal on hostile input:** an error or a protocol close, never a panic, a hang or an unbounded allocation. Frame length is checked before any payload is allocated; single frames and reassembled messages are capped by `MaxMessageSize` (default 4 MB), control frames at 125 bytes; reserved bits, invalid opcodes, fragmented control frames, oversized 64-bit lengths and invalid UTF-8 are rejected.
+- **In scope:** the WebSocket handshake and frame reader (`websocket/handshake.go`, `websocket/frame.go`, `websocket/conn.go`) and the SSE connection and hubs (`sse/`): any crafted request or frame that crashes, hangs or exhausts memory or CPU.
+- **Out of scope:** the application's own handlers, authentication, authorization and routing; `net/http` request parsing and TLS termination; data the application itself passes to `Conn.Write` or `sse.NewEvent`.
+- **What this repo does not do:** no authentication, authorization, rate limiting, hub size or concurrent connection limits; no default read timeout (`ReadTimeout` 0 means none — set it per connection or on `http.Server`; `WriteTimeout` defaults to 10 s); unmasked client frames are not rejected (RFC 6455 requires masking); `sse.Event.Type` and `ID` are written verbatim and not escaped (do not pass untrusted text).
+
 ## Security Considerations for Real-Time Communications
 
 Real-time communication libraries (SSE and WebSocket) handle long-lived connections and untrusted data streams, introducing unique security risks.
